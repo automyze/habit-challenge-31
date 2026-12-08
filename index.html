@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>31-Day Habit Challenge — Rivesh vs Labani</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181c;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --rivesh: #fafafa;
+      --rivesh-soft: rgba(250, 250, 250, 0.12);
+      --labani: #38bdf8;
+      --labani-soft: rgba(56, 189, 248, 0.14);
+      --green: #e4e4e7;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #d4d4d8;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      border-color: #52525b;
+      background: var(--surface-2);
+    }
+
+    button.primary {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+
+    button.primary:hover {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
+    }
+
+    /* Cards & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .grid-leaderboard {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-leaderboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Leaderboard */
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .competitor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .competitor-row.rivesh { border-left: 4px solid var(--rivesh); }
+    .competitor-row.labani { border-left: 4px solid var(--labani); }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: rgba(251, 191, 36, 0.18); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .rank-2 { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    .comp-info { flex: 1; min-width: 0; }
+    .comp-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comp-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .comp-score {
+      text-align: right;
+    }
+
+    .comp-score .pts {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .comp-score .pts-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Alerts / Never Miss Twice */
+    .alerts-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .alert-chip {
+      font-size: 0.8rem;
+      padding: 8px 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid;
+    }
+
+    .alert-warn {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+
+    .alert-danger {
+      background: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #a7f3d0;
+    }
+
+    /* Check-in Panel */
+    .checkin-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 8px;
+      color: var(--muted);
+    }
+
+    .segmented button.active-rivesh {
+      background: var(--rivesh-soft);
+      color: var(--rivesh);
+    }
+
+    .segmented button.active-labani {
+      background: var(--labani-soft);
+      color: var(--labani);
+    }
+
+    .day-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Habit Check-in Cards */
+    .habit-log-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .habit-log-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .habit-log-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .habit-toggle {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .habit-toggle:hover:not(:disabled) {
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    .habit-toggle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .habit-toggle.checked-rivesh {
+      background: rgba(250, 250, 250, 0.1);
+      border-color: var(--rivesh);
+    }
+
+    .habit-toggle.checked-labani {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--labani);
+    }
+
+    .habit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .habit-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .tag-req { background: rgba(250, 250, 250, 0.1); color: var(--text); }
+    .tag-opt { background: rgba(161, 161, 170, 0.12); color: var(--muted); }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .checked-rivesh .check-circle {
+      background: var(--rivesh);
+      border-color: var(--rivesh);
+      color: #09090b;
+    }
+
+    .checked-labani .check-circle {
+      background: var(--labani);
+      border-color: var(--labani);
+      color: #09090b;
+    }
+
+    .habit-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .habit-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* 31-day matrix */
+    .matrix-wrap {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    .matrix-table th, .matrix-table td {
+      text-align: center;
+      padding: 6px 3px;
+      font-size: 0.72rem;
+    }
+
+    .matrix-table th.habit-col, .matrix-table td.habit-col {
+      text-align: left;
+      padding-left: 4px;
+      padding-right: 12px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    .matrix-table th.today-col {
+      color: var(--amber);
+      font-weight: 800;
+    }
+
+    .day-cell-btn {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.68rem;
+    }
+
+    .day-cell-btn.today-ring {
+      box-shadow: 0 0 0 1.5px var(--amber);
+    }
+
+    .day-cell-btn.done-rivesh {
+      background: var(--rivesh);
+      border-color: var(--rivesh);
+      color: #09090b;
+    }
+
+    .day-cell-btn.done-labani {
+      background: var(--labani);
+      border-color: var(--labani);
+      color: #09090b;
+    }
+
+    .day-cell-btn.future {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .day-cell-btn.missed-twice {
+      border-color: rgba(248, 113, 113, 0.7);
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+
+    .chart-box-sm {
+      position: relative;
+      height: 195px;
+      width: 100%;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 26px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .modal p, .modal li {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .modal ul {
+      padding-left: 18px;
+      margin: 10px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field {
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input, .field textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>
+          31-Day Habit Challenge
+          <span class="badge-pill" id="dayProgressBadge">Day 1 / 31</span>
+        </h1>
+        <p id="dateRangeSubtitle">Dec 8, 2026 – Jan 7, 2027 · Rivesh vs Labani · Never Miss Twice Consecutively</p>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill" id="syncStatusPill">💾 Local Storage</span>
+        <button id="btnRules">📜 Scoring & Rules</button>
+        <button id="btnSync" class="primary">🔗 Sync / Share</button>
+      </div>
+    </header>
+
+    <!-- Never Miss Twice & Daily Minimum Status -->
+    <div class="alerts-strip" id="alertsStrip"></div>
+
+    <!-- Leaderboard + Race Chart -->
+    <div class="grid-leaderboard">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🏆 Leaderboard</div>
+            <div class="card-sub">Base points + capped streak bump</div>
+          </div>
+          <span class="card-sub" id="leadMarginText"></span>
+        </div>
+        <div class="podium-list" id="leaderboardList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📈 Cumulative Score Race</div>
+            <div class="card-sub">Day 1 to Day 31 total score progression</div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="raceChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-in & Retroactive Logger -->
+    <div class="card">
+      <div class="checkin-controls">
+        <div>
+          <div class="card-title">✅ Log Habits (Supports Retroactive Logging)</div>
+          <div class="card-sub">3 mandatory + 1 optional · Complete at least 1 mandatory habit/day · Never miss twice consecutively</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div class="segmented" id="competitorSwitch">
+            <button data-comp="rivesh" class="active-rivesh">Rivesh</button>
+            <button data-comp="labani">Labani</button>
+          </div>
+          <div class="day-nav">
+            <button id="prevDayBtn" title="Previous Day">◀</button>
+            <select id="daySelect" class="day-select"></select>
+            <button id="nextDayBtn" title="Next Day">▶</button>
+            <button id="todayBtn">Today</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="habit-log-grid" id="habitLogGrid"></div>
+
+      <!-- 31-day Interactive Matrix -->
+      <div class="card-header" style="margin-top:8px; margin-bottom:8px;">
+        <div class="card-sub" id="matrixLabel">31-Day Check-In Grid (Click any day up to today to toggle)</div>
+        <div class="card-sub">🟨 Today ring · 🟥 Missed 2+ in a row</div>
+      </div>
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="matrixTable"></table>
+      </div>
+    </div>
+
+    <!-- Per-Habit Comparison Charts -->
+    <div class="section-title">
+      <span>📊 Per-Habit Comparison (Rivesh vs Labani)</span>
+      <div class="legend-inline">
+        <span><span class="dot" style="background:var(--rivesh)"></span>Rivesh</span>
+        <span><span class="dot" style="background:var(--labani)"></span>Labani</span>
+      </div>
+    </div>
+    <div class="grid-2" id="habitChartsGrid"></div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rulesModal">
+    <div class="modal">
+      <h2>📜 Challenge Rules & Anti-Gaming Scoring</h2>
+      <p>Designed to reward daily consistency without letting streaks snowball unfairly.</p>
+      <ul>
+        <li><strong>Challenge Window:</strong> 31 days starting <strong>Dec 8, 2026</strong> through <strong>Jan 7, 2027</strong>.</li>
+        <li><strong>Habits:</strong> 3 mandatory (<em>Meditation</em>, <em>Visualisation</em>, <em>Practice 3</em>) + 1 optional (<em>Optional Practice</em>).</li>
+        <li><strong>Daily Minimum:</strong> Complete at least <strong>1 mandatory habit</strong> per day.</li>
+        <li><strong>Never Miss Twice Consecutively:</strong> Missing 1 day on a habit shows a warning. Missing <strong>2 consecutive days</strong> triggers a Missed-Twice-Consecutively flag and resets that habit's streak.</li>
+        <li><strong>Retroactive Logging:</strong> You can log or edit any day from Day 1 up to Today. Future days are locked.</li>
+        <li><strong>Scoring Formula:</strong>
+          <ul>
+            <li>Mandatory habit check-in: <strong>+10 pts</strong></li>
+            <li>Optional Practice check-in: <strong>+5 pts</strong></li>
+            <li>All-3 Mandatory on the same day bonus: <strong>+3 pts</strong></li>
+            <li>Small Streak Bump (anti-gaming cap): <strong>+min(streak - 1, 5) pts</strong> per check-in (Day 1 = +0, Day 2 = +1, ..., capped at +5).</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="modal-actions">
+        <button class="primary" onclick="closeModal('rulesModal')">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync & Share Modal -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <h2>🔗 Share & Sync via Supabase</h2>
+      <p>By default, data is saved in your browser's <code>localStorage</code>. Connect a free <strong>Supabase</strong> project to sync live between Rivesh and Labani.</p>
+
+      <details style="margin:12px 0; background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:10px 12px;">
+        <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--text);">📋 1-Time Supabase Setup SQL (Click to view & copy)</summary>
+        <p style="margin-top:8px; font-size:0.78rem;">In your Supabase project, open <strong>SQL Editor</strong> and run this once:</p>
+        <pre id="supabaseSqlSnippet" style="margin-top:8px; padding:10px; background:var(--surface); border:1px solid var(--border); border-radius:8px; font-size:0.74rem; color:#e4e4e7; overflow-x:auto; white-space:pre;">create table if not exists habit_challenges (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table habit_challenges enable row level security;
+create policy "Public read/write" on habit_challenges
+  for all using (true) with check (true);</pre>
+        <button id="btnCopySql" style="margin-top:8px; font-size:0.76rem; padding:5px 10px;">📋 Copy SQL</button>
+      </details>
+
+      <div class="field">
+        <label>Supabase Project URL</label>
+        <input type="text" id="sbUrlInput" placeholder="https://your-project.supabase.co" />
+      </div>
+      <div class="field">
+        <label>Supabase Anon / Publishable Key</label>
+        <input type="password" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+      </div>
+      <div class="field">
+        <label>Challenge Room ID</label>
+        <input type="text" id="sbRoomInput" placeholder="rivesh-labani-31" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <button class="primary" id="btnConnectCloud">☁️ Save & Sync Supabase</button>
+        <button id="btnCopyShareLink">🔗 Copy Shareable Link</button>
+        <button id="btnDisconnectCloud">🔌 Use Local Only</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+
+      <div class="card-sub" style="margin-bottom:8px;">Manual Backup / Transfer (JSON)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="btnExportJson">⬇️ Export JSON</button>
+        <button id="btnImportJson">⬆️ Import JSON</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+        <button id="btnResetData" style="color:var(--red); border-color:rgba(248,113,113,0.4);">🗑️ Reset All Data</button>
+      </div>
+
+      <div class="modal-actions">
+        <button onclick="closeModal('syncModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const START_DATE_STR = '2026-12-08'; // Day 1 (challenge start)
+    const TOTAL_DAYS = 31;
+    const STORAGE_KEY = 'habit_challenge_31_v1';
+    const CLOUD_CFG_KEY = 'habit_challenge_supabase_v1';
+    const DEFAULT_ROOM_ID = 'rivesh-labani-31';
+    const DEFAULT_SB_URL = 'https://mqsgpijeaelcpuogsayq.supabase.co';
+    const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1xc2dwaWplYWVsY3B1b2dzYXlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjI2ODQsImV4cCI6MjExMjI5ODY4NH0.W0SVM5KRUmknAlYvfBsmv51Yy3cCD4YxQ8VXghVhwGA'; // public anon key (RLS-protected)
+    const POLL_MS = 12000;
+    const PENDING_KEY = 'habit_challenge_pending_v1';
+
+    const COMPETITORS = [
+      { id: 'rivesh', name: 'Rivesh', color: '#fafafa', soft: 'rgba(250,250,250,0.14)' },
+      { id: 'labani', name: 'Labani', color: '#38bdf8', soft: 'rgba(56,189,248,0.14)' }
+    ];
+
+    const HABITS = [
+      { id: 'meditation', name: 'Meditation', required: true, basePoints: 10 },
+      { id: 'visualisation', name: 'Visualisation', required: true, basePoints: 10 },
+      { id: 'practice3', name: 'Practice 3', required: true, basePoints: 10 },
+      { id: 'optional', name: 'Optional Practice', required: false, basePoints: 5 }
+    ];
+
+    // =========================================================================
+    // DATE HELPERS
+    // =========================================================================
+    function parseYMD(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(ymd, offset) {
+      const dt = parseYMD(ymd);
+      dt.setDate(dt.getDate() + offset);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(ymd) {
+      return parseYMD(ymd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function getLocalTodayYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDaysList() {
+      const arr = [];
+      for (let i = 0; i < TOTAL_DAYS; i++) {
+        arr.push({
+          index: i,
+          dayNum: i + 1,
+          date: addDays(START_DATE_STR, i)
+        });
+      }
+      return arr;
+    }
+
+    const DAYS = getDaysList();
+
+    function getCurrentDayIndex() {
+      const today = getLocalTodayYMD();
+      const diffMs = parseYMD(today) - parseYMD(START_DATE_STR);
+      const diffDays = Math.floor(diffMs / 86400000);
+      if (diffDays < 0) return 0;
+      if (diffDays >= TOTAL_DAYS) return TOTAL_DAYS - 1;
+      return diffDays;
+    }
+
+    function getMaxLoggableDayIndex() {
+      const today = getLocalTodayYMD();
+      const diffMs = parseYMD(today) - parseYMD(START_DATE_STR);
+      const diffDays = Math.floor(diffMs / 86400000);
+      if (diffDays < 0) return -1; // Challenge hasn't started yet
+      return Math.min(diffDays, TOTAL_DAYS - 1);
+    }
+
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    function createEmptyState() {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        logs: {
+          rivesh: {}, // { '2026-12-08': { meditation: true, ... } }
+          labani: {}
+        }
+      };
+    }
+
+    let state = loadLocalState();
+    let activeCompetitor = 'rivesh';
+    let selectedDayIdx = getCurrentDayIndex();
+    let cloudConfig = loadCloudConfig();
+    let chartInstances = {};
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.logs) return createEmptyState();
+        return parsed;
+      } catch {
+        return createEmptyState();
+      }
+    }
+
+    function saveLocalState() {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadCloudConfig() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlSb = params.get('sbUrl');
+        const urlKey = params.get('sbKey');
+        const urlRoom = params.get('room');
+        const stored = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        const cfg = {
+          sbUrl: (urlSb || stored.sbUrl || DEFAULT_SB_URL).replace(/\/+$/, ''),
+          sbKey: urlKey || stored.sbKey || DEFAULT_SB_KEY,
+          roomId: urlRoom || stored.roomId || DEFAULT_ROOM_ID
+        };
+        if (urlSb || urlKey || urlRoom) {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        }
+        return cfg;
+      } catch {
+        return { sbUrl: DEFAULT_SB_URL, sbKey: DEFAULT_SB_KEY, roomId: DEFAULT_ROOM_ID };
+      }
+    }
+
+    function isCloudConfigured() {
+      return Boolean(cloudConfig.sbUrl && cloudConfig.sbKey && cloudConfig.roomId);
+    }
+
+    // ---- Merge-safe sync -------------------------------------------------
+    // Each local change is recorded as a "pending" cell edit. A push reads the
+    // latest cloud copy, applies only our pending edits on top, and writes it
+    // back — so two people logging at once never overwrite each other.
+    let pending = {};
+    try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '{}'); } catch { pending = {}; }
+    let forceOverwrite = false;
+    let syncBusy = false;
+
+    function savePending() { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); }
+    function markPending(compId, dateStr, habitId, val) {
+      pending[`${compId}|${dateStr}|${habitId}`] = val;
+      savePending();
+    }
+    function applyPending(target) {
+      if (!target.logs) target.logs = { rivesh: {}, labani: {} };
+      Object.entries(pending).forEach(([k, val]) => {
+        const [c, d, h] = k.split('|');
+        if (!target.logs[c]) target.logs[c] = {};
+        if (!target.logs[c][d]) target.logs[c][d] = {};
+        target.logs[c][d][h] = val;
+      });
+      return target;
+    }
+
+    function sbHeaders(extra) {
+      return Object.assign({
+        'Content-Type': 'application/json',
+        'apikey': cloudConfig.sbKey,
+        'Authorization': `Bearer ${cloudConfig.sbKey}`
+      }, extra || {});
+    }
+
+    async function fetchRemote() {
+      const endpoint = `${cloudConfig.sbUrl}/rest/v1/habit_challenges?id=eq.${encodeURIComponent(cloudConfig.roomId)}&select=data`;
+      const res = await fetch(endpoint, { headers: sbHeaders(), cache: 'no-store' });
+      if (!res.ok) throw new Error(`Supabase read failed (${res.status})`);
+      const rows = await res.json();
+      return (Array.isArray(rows) && rows[0]?.data?.logs) ? rows[0].data : null;
+    }
+
+    async function writeRemote(data) {
+      const endpoint = `${cloudConfig.sbUrl}/rest/v1/habit_challenges?on_conflict=id`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+        body: JSON.stringify({ id: cloudConfig.roomId, data, updated_at: new Date().toISOString() })
+      });
+      if (!res.ok) throw new Error(`Supabase write failed (${res.status})`);
+    }
+
+    async function pushToSupabase() {
+      if (!isCloudConfigured()) return;
+      if (forceOverwrite) {
+        await writeRemote(state);
+        forceOverwrite = false;
+        pending = {}; savePending();
+        return;
+      }
+      const remote = (await fetchRemote()) || createEmptyState();
+      const merged = applyPending(remote);
+      merged.updatedAt = new Date().toISOString();
+      await writeRemote(merged);
+      pending = {}; savePending();
+      state = merged;
+      saveLocalState();
+    }
+
+    async function syncFromCloud(silent) {
+      if (!isCloudConfigured() || syncBusy) return;
+      syncBusy = true;
+      if (!silent) setSyncStatus('🔄 Syncing...');
+      try {
+        const remote = await fetchRemote();
+        if (!remote) {
+          // New room: seed it with whatever this device already has
+          Object.entries(state.logs || {}).forEach(([c, days]) =>
+            Object.entries(days).forEach(([d, hs]) =>
+              Object.entries(hs).forEach(([h, v]) => { if (v) pending[`${c}|${d}|${h}`] = true; })));
+          savePending();
+          await pushToSupabase();
+        } else if (forceOverwrite || Object.keys(pending).length) {
+          await pushToSupabase();
+          renderAll();
+        } else {
+          const changed = JSON.stringify(remote.logs) !== JSON.stringify(state.logs);
+          if (changed) {
+            state = remote;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          }
+        }
+        setSyncStatus('☁️ Supabase Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('⚠️ Sync Error');
+      } finally {
+        syncBusy = false;
+      }
+    }
+
+    let cloudPushTimer = null;
+    function scheduleCloudPush(force) {
+      if (!isCloudConfigured()) return;
+      if (force) forceOverwrite = true;
+      setSyncStatus('⏳ Saving...');
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(async () => {
+        try {
+          await pushToSupabase();
+          setSyncStatus('☁️ Supabase Synced');
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('⚠️ Save Error (will retry)');
+        }
+      }, 450);
+    }
+
+    function setSyncStatus(text) {
+      document.getElementById('syncStatusPill').textContent = text;
+    }
+
+    // =========================================================================
+    // SCORING & NEVER-MISS-TWICE ENGINE
+    // =========================================================================
+    function isDone(compId, dateStr, habitId) {
+      return Boolean(state.logs?.[compId]?.[dateStr]?.[habitId]);
+    }
+
+    function toggleHabit(compId, dayIdx, habitId) {
+      const maxIdx = getMaxLoggableDayIndex();
+      if (dayIdx > maxIdx) {
+        showToast('Future days are locked so the challenge stays fair!');
+        return;
+      }
+      const dateStr = DAYS[dayIdx].date;
+      if (!state.logs[compId]) state.logs[compId] = {};
+      if (!state.logs[compId][dateStr]) state.logs[compId][dateStr] = {};
+      state.logs[compId][dateStr][habitId] = !state.logs[compId][dateStr][habitId];
+      markPending(compId, dateStr, habitId, state.logs[compId][dateStr][habitId]);
+      saveLocalState();
+      scheduleCloudPush();
+      renderAll();
+    }
+
+    function computeCompetitorMetrics(compId) {
+      const maxIdx = getMaxLoggableDayIndex();
+      const evalEndIdx = Math.max(0, maxIdx);
+
+      let totalScore = 0;
+      let basePoints = 0;
+      let streakBumps = 0;
+      let allThreeBonuses = 0;
+      let dailyMinMetDays = 0;
+      let missedTwiceCount = 0;
+
+      const dailyCumulativeScore = [];
+      const perHabit = {};
+
+      HABITS.forEach(h => {
+        perHabit[h.id] = {
+          completions: 0,
+          currentStreak: 0,
+          bestStreak: 0,
+          habitScore: 0,
+          cumulativeCount: [],
+          missedYesterday: false,
+          missedTwiceIndices: new Set(),
+          missedTwiceTotal: 0
+        };
+      });
+
+      const runningStreak = {};
+      HABITS.forEach(h => { runningStreak[h.id] = 0; });
+
+      for (let i = 0; i < TOTAL_DAYS; i++) {
+        const dateStr = DAYS[i].date;
+        const isEvaluated = i <= maxIdx;
+
+        if (isEvaluated) {
+          let reqDoneToday = 0;
+
+          HABITS.forEach(h => {
+            const done = isDone(compId, dateStr, h.id);
+            const ph = perHabit[h.id];
+
+            if (done) {
+              runningStreak[h.id] += 1;
+              const streak = runningStreak[h.id];
+              const bump = Math.min(streak - 1, 5); // Small capped streak bump
+              const pts = h.basePoints + bump;
+
+              basePoints += h.basePoints;
+              streakBumps += bump;
+              totalScore += pts;
+              ph.habitScore += pts;
+              ph.completions += 1;
+              if (streak > ph.bestStreak) ph.bestStreak = streak;
+              if (h.required) reqDoneToday += 1;
+            } else {
+              runningStreak[h.id] = 0;
+              // Check Never Miss Twice (2 consecutive missed days)
+              if (i > 0 && !isDone(compId, DAYS[i - 1].date, h.id)) {
+                ph.missedTwiceIndices.add(i);
+                ph.missedTwiceTotal += 1;
+                if (h.required) missedTwiceCount += 1;
+              }
+            }
+
+            ph.cumulativeCount.push(ph.completions);
+          });
+
+          if (reqDoneToday >= 1) dailyMinMetDays += 1;
+          if (reqDoneToday === 3) {
+            allThreeBonuses += 3;
+            totalScore += 3;
+          }
+
+          dailyCumulativeScore.push(totalScore);
+        } else {
+          // Future days: null in charts so lines stop cleanly at today
+          dailyCumulativeScore.push(null);
+          HABITS.forEach(h => perHabit[h.id].cumulativeCount.push(null));
+        }
+      }
+
+      // Current streaks & yesterday warning as of evalEndIdx
+      HABITS.forEach(h => {
+        const ph = perHabit[h.id];
+        ph.currentStreak = runningStreak[h.id];
+        if (maxIdx > 0) {
+          const todayDone = isDone(compId, DAYS[evalEndIdx].date, h.id);
+          const yestDone = isDone(compId, DAYS[evalEndIdx - 1].date, h.id);
+          if (!yestDone && !todayDone) {
+            ph.atRiskToday = true;
+          }
+        }
+      });
+
+      const daysElapsed = Math.max(1, maxIdx + 1);
+      const totalPossibleMandatory = daysElapsed * 3;
+      const mandatoryDone = HABITS.filter(h => h.required).reduce((acc, h) => acc + perHabit[h.id].completions, 0);
+      const mandatoryRate = Math.round((mandatoryDone / totalPossibleMandatory) * 100);
+
+      return {
+        compId,
+        totalScore,
+        basePoints,
+        streakBumps,
+        allThreeBonuses,
+        dailyMinMetDays,
+        daysElapsed,
+        mandatoryRate,
+        missedTwiceCount,
+        dailyCumulativeScore,
+        perHabit
+      };
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderAll() {
+      const riveshM = computeCompetitorMetrics('rivesh');
+      const labaniM = computeCompetitorMetrics('labani');
+      const metricsMap = { rivesh: riveshM, labani: labaniM };
+
+      renderHeaderMeta();
+      renderAlerts(metricsMap);
+      renderLeaderboard(metricsMap);
+      renderRaceChart(metricsMap);
+      renderCheckinPanel(metricsMap);
+      renderMatrix(metricsMap);
+      renderHabitCharts(metricsMap);
+    }
+
+    function renderHeaderMeta() {
+      const cur = getCurrentDayIndex() + 1;
+      document.getElementById('dayProgressBadge').textContent = `Day ${cur} / ${TOTAL_DAYS}`;
+      document.getElementById('dateRangeSubtitle').textContent =
+        `${formatShortDate(DAYS[0].date)} – ${formatShortDate(DAYS[TOTAL_DAYS - 1].date)}, 2026/27 · Rivesh vs Labani · Never Miss Twice Consecutively`;
+      if (isCloudConfigured()) {
+        if (document.getElementById('syncStatusPill').textContent === '💾 Local Storage') {
+          setSyncStatus('☁️ Supabase Connected');
+        }
+      } else {
+        setSyncStatus('💾 Local Storage');
+      }
+    }
+
+    function renderAlerts(metricsMap) {
+      const strip = document.getElementById('alertsStrip');
+      const maxIdx = getMaxLoggableDayIndex();
+      const chips = [];
+
+      COMPETITORS.forEach(comp => {
+        const m = metricsMap[comp.id];
+        const atRisk = HABITS.filter(h => h.required && m.perHabit[h.id].atRiskToday).map(h => h.name);
+        if (atRisk.length > 0) {
+          chips.push(
+            `<div class="alert-chip alert-warn">⚠️ <strong>${comp.name}</strong> missed yesterday on <strong>${atRisk.join(', ')}</strong> — log today to never miss twice consecutively!</div>`
+          );
+        }
+        if (m.missedTwiceCount > 0) {
+          chips.push(
+            `<div class="alert-chip alert-danger">🚨 <strong>${comp.name}</strong> missed twice consecutively ${m.missedTwiceCount} time${m.missedTwiceCount > 1 ? 's' : ''} on mandatory habits.</div>`
+          );
+        }
+      });
+
+      if (chips.length === 0 && maxIdx >= 0) {
+        chips.push(`<div class="alert-chip alert-ok">✓ Both Rivesh & Labani are respecting the Never Miss Twice Consecutively rule.</div>`);
+      }
+
+      strip.innerHTML = chips.join('');
+    }
+
+    function renderLeaderboard(metricsMap) {
+      const sorted = [...COMPETITORS]
+        .map(c => ({ ...c, m: metricsMap[c.id] }))
+        .sort((a, b) => b.m.totalScore - a.m.totalScore);
+
+      const margin = sorted[0].m.totalScore - sorted[1].m.totalScore;
+      document.getElementById('leadMarginText').textContent =
+        margin === 0 ? 'Tied!' : `${sorted[0].name} leads by ${margin} pts`;
+
+      const list = document.getElementById('leaderboardList');
+      list.innerHTML = sorted.map((item, idx) => {
+        const { m } = item;
+        const bestCurStreak = Math.max(...HABITS.map(h => m.perHabit[h.id].currentStreak));
+        return `
+          <div class="competitor-row ${item.id}">
+            <div class="rank-badge rank-${idx + 1}">#${idx + 1}</div>
+            <div class="comp-info">
+              <div class="comp-name" style="color:${item.color}">
+                ${item.name}
+                <span class="card-sub" style="font-weight:500;">(${m.mandatoryRate}% mandatory)</span>
+              </div>
+              <div class="comp-stats">
+                <span>Base: <strong>${m.basePoints}</strong></span>
+                <span>Streak Bump: <strong>+${m.streakBumps}</strong></span>
+                <span>All-3 Bonus: <strong>+${m.allThreeBonuses}</strong></span>
+                <span>Best Streak: <strong>${bestCurStreak}d</strong></span>
+                <span>Min Met: <strong>${m.dailyMinMetDays}/${m.daysElapsed}d</strong></span>
+              </div>
+            </div>
+            <div class="comp-score">
+              <div class="pts" style="color:${item.color}">${m.totalScore}</div>
+              <div class="pts-label">points</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRaceChart(metricsMap) {
+      const ctx = document.getElementById('raceChart');
+      if (chartInstances.race) chartInstances.race.destroy();
+
+      chartInstances.race = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: DAYS.map(d => `D${d.dayNum}`),
+          datasets: COMPETITORS.map(c => ({
+            label: c.name,
+            data: metricsMap[c.id].dailyCumulativeScore,
+            borderColor: c.color,
+            backgroundColor: c.soft,
+            borderWidth: 2.5,
+            tension: 0.25,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            fill: false
+          }))
+        },
+        options: baseChartOptions('Total Score')
+      });
+    }
+
+    function renderCheckinPanel(metricsMap) {
+      // Competitor switch styling
+      document.querySelectorAll('#competitorSwitch button').forEach(btn => {
+        const cid = btn.dataset.comp;
+        btn.className = cid === activeCompetitor ? `active-${cid}` : '';
+      });
+
+      // Day select
+      const sel = document.getElementById('daySelect');
+      const maxIdx = getMaxLoggableDayIndex();
+      const todayIdx = getCurrentDayIndex();
+
+      sel.innerHTML = DAYS.map(d => {
+        const isToday = d.index === todayIdx;
+        const isFuture = d.index > maxIdx;
+        return `<option value="${d.index}" ${d.index === selectedDayIdx ? 'selected' : ''}>
+          Day ${d.dayNum} · ${formatShortDate(d.date)}${isToday ? ' (Today)' : ''}${isFuture ? ' (Locked)' : ''}
+        </option>`;
+      }).join('');
+
+      const dateStr = DAYS[selectedDayIdx].date;
+      const isFuture = selectedDayIdx > maxIdx;
+      const compMetrics = metricsMap[activeCompetitor];
+
+      const grid = document.getElementById('habitLogGrid');
+      grid.innerHTML = HABITS.map(h => {
+        const checked = isDone(activeCompetitor, dateStr, h.id);
+        const ph = compMetrics.perHabit[h.id];
+        const checkedClass = checked ? `checked-${activeCompetitor}` : '';
+        const bumpPreview = Math.min(ph.currentStreak, 5);
+        return `
+          <button class="habit-toggle ${checkedClass}" ${isFuture ? 'disabled' : ''}
+            onclick="toggleHabit('${activeCompetitor}', ${selectedDayIdx}, '${h.id}')">
+            <div class="habit-top">
+              <span class="habit-tag ${h.required ? 'tag-req' : 'tag-opt'}">
+                ${h.required ? 'Mandatory' : 'Optional'}
+              </span>
+              <span class="check-circle">${checked ? '✓' : ''}</span>
+            </div>
+            <div class="habit-name">${h.name}</div>
+            <div class="habit-meta">
+              +${h.basePoints} pts${checked ? '' : ` (+${bumpPreview} streak bump)`} · Streak: <strong>${ph.currentStreak}d</strong>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMatrix(metricsMap) {
+      const table = document.getElementById('matrixTable');
+      const maxIdx = getMaxLoggableDayIndex();
+      const todayIdx = getCurrentDayIndex();
+      const compName = COMPETITORS.find(c => c.id === activeCompetitor).name;
+      document.getElementById('matrixLabel').textContent = `${compName}'s 31-Day Check-In Grid (Click any day up to today to toggle)`;
+
+      let html = '<thead><tr><th class="habit-col">Habit</th>';
+      DAYS.forEach(d => {
+        html += `<th class="${d.index === todayIdx ? 'today-col' : ''}" title="${formatShortDate(d.date)}">${d.dayNum}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      HABITS.forEach(h => {
+        html += `<tr><td class="habit-col">${h.name} ${h.required ? '' : '<span style="color:var(--muted);font-weight:400">(opt)</span>'}</td>`;
+        DAYS.forEach(d => {
+          const done = isDone(activeCompetitor, d.date, h.id);
+          const isFuture = d.index > maxIdx;
+          const isToday = d.index === todayIdx;
+          const missedTwice = !done && metricsMap[activeCompetitor].perHabit[h.id].missedTwiceIndices.has(d.index);
+          const cls = [
+            'day-cell-btn',
+            done ? `done-${activeCompetitor}` : '',
+            isToday ? 'today-ring' : '',
+            isFuture ? 'future' : '',
+            missedTwice ? 'missed-twice' : ''
+          ].filter(Boolean).join(' ');
+
+          html += `<td><button class="${cls}" ${isFuture ? 'disabled' : ''}
+            title="Day ${d.dayNum} (${formatShortDate(d.date)})"
+            onclick="toggleHabit('${activeCompetitor}', ${d.index}, '${h.id}')">${done ? '✓' : ''}</button></td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    function renderHabitCharts(metricsMap) {
+      const container = document.getElementById('habitChartsGrid');
+      // Build cards once if empty
+      if (!container.dataset.initialized) {
+        container.innerHTML = HABITS.map(h => `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  ${h.name}
+                  <span class="habit-tag ${h.required ? 'tag-req' : 'tag-opt'}">${h.required ? 'Mandatory' : 'Optional'}</span>
+                </div>
+                <div class="card-sub" id="habitSummary-${h.id}"></div>
+              </div>
+            </div>
+            <div class="chart-box-sm">
+              <canvas id="habitChart-${h.id}"></canvas>
+            </div>
+          </div>
+        `).join('');
+        container.dataset.initialized = 'true';
+      }
+
+      HABITS.forEach(h => {
+        const rPh = metricsMap.rivesh.perHabit[h.id];
+        const lPh = metricsMap.labani.perHabit[h.id];
+        document.getElementById(`habitSummary-${h.id}`).textContent =
+          `Rivesh: ${rPh.completions}d (${rPh.habitScore} pts) · Labani: ${lPh.completions}d (${lPh.habitScore} pts)`;
+
+        const ctx = document.getElementById(`habitChart-${h.id}`);
+        if (chartInstances[h.id]) chartInstances[h.id].destroy();
+
+        chartInstances[h.id] = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: DAYS.map(d => `D${d.dayNum}`),
+            datasets: COMPETITORS.map(c => ({
+              label: c.name,
+              data: metricsMap[c.id].perHabit[h.id].cumulativeCount,
+              borderColor: c.color,
+              backgroundColor: c.soft,
+              borderWidth: 2.2,
+              tension: 0.2,
+              pointRadius: 2,
+              fill: false
+            }))
+          },
+          options: baseChartOptions('Days Completed')
+        });
+      });
+    }
+
+    function baseChartOptions(yLabel) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11, family: 'Inter' } }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 11 }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.06)' },
+            ticks: { color: '#94a3b8', font: { size: 10 }, precision: 0 },
+            title: { display: false, text: yLabel }
+          }
+        }
+      };
+    }
+
+    // =========================================================================
+    // MODALS, SYNC & EVENTS
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    document.getElementById('btnRules').onclick = () => openModal('rulesModal');
+    document.getElementById('btnSync').onclick = () => {
+      document.getElementById('sbUrlInput').value = cloudConfig.sbUrl || '';
+      document.getElementById('sbKeyInput').value = cloudConfig.sbKey || '';
+      document.getElementById('sbRoomInput').value = cloudConfig.roomId || DEFAULT_ROOM_ID;
+      openModal('syncModal');
+    };
+
+    document.getElementById('btnCopySql').onclick = async () => {
+      const sql = document.getElementById('supabaseSqlSnippet').textContent;
+      await navigator.clipboard.writeText(sql);
+      showToast('SQL copied! Paste it into Supabase SQL Editor.');
+    };
+
+    document.querySelectorAll('#competitorSwitch button').forEach(btn => {
+      btn.onclick = () => {
+        activeCompetitor = btn.dataset.comp;
+        renderAll();
+      };
+    });
+
+    document.getElementById('daySelect').onchange = e => {
+      selectedDayIdx = Number(e.target.value);
+      renderAll();
+    };
+    document.getElementById('prevDayBtn').onclick = () => {
+      if (selectedDayIdx > 0) { selectedDayIdx--; renderAll(); }
+    };
+    document.getElementById('nextDayBtn').onclick = () => {
+      if (selectedDayIdx < TOTAL_DAYS - 1) { selectedDayIdx++; renderAll(); }
+    };
+    document.getElementById('todayBtn').onclick = () => {
+      selectedDayIdx = getCurrentDayIndex();
+      renderAll();
+    };
+
+    // Cloud Sync (Supabase)
+    document.getElementById('btnConnectCloud').onclick = async () => {
+      const sbUrl = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
+      const sbKey = document.getElementById('sbKeyInput').value.trim();
+      const roomId = document.getElementById('sbRoomInput').value.trim() || DEFAULT_ROOM_ID;
+      if (!sbUrl || !sbKey) {
+        showToast('Please enter both your Supabase Project URL and Anon Key.');
+        return;
+      }
+
+      cloudConfig = { sbUrl, sbKey, roomId };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+      await syncFromCloud();
+      if (document.getElementById('syncStatusPill').textContent === '☁️ Supabase Synced') {
+        showToast('Supabase sync connected!');
+      } else {
+        showToast('Could not connect. Check URL, key, and that the table SQL was run.');
+      }
+    };
+
+    document.getElementById('btnCopyShareLink').onclick = async () => {
+      if (!isCloudConfigured()) {
+        showToast('Connect Supabase first to generate a shared link.');
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('sbUrl', cloudConfig.sbUrl);
+      url.searchParams.set('sbKey', cloudConfig.sbKey);
+      url.searchParams.set('room', cloudConfig.roomId);
+      await navigator.clipboard.writeText(url.toString());
+      showToast('Shareable Supabase link copied!');
+    };
+
+    document.getElementById('btnDisconnectCloud').onclick = () => {
+      cloudConfig = { sbUrl: DEFAULT_SB_URL, sbKey: DEFAULT_SB_KEY, roomId: DEFAULT_ROOM_ID };
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      document.getElementById('sbUrlInput').value = DEFAULT_SB_URL;
+      document.getElementById('sbKeyInput').value = DEFAULT_SB_KEY;
+      document.getElementById('sbRoomInput').value = DEFAULT_ROOM_ID;
+      renderHeaderMeta();
+      showToast('Reset to the default shared cloud.');
+    };
+
+    // Export / Import / Reset
+    document.getElementById('btnExportJson').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `habit-challenge-31-${getLocalTodayYMD()}.json`;
+      a.click();
+    };
+
+    document.getElementById('btnImportJson').onclick = () => {
+      document.getElementById('importFileInput').click();
+    };
+
+    document.getElementById('importFileInput').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.logs) throw new Error('Invalid format');
+          state = parsed;
+          saveLocalState();
+          scheduleCloudPush(true);
+          renderAll();
+          showToast('Data imported successfully!');
+        } catch {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btnResetData').onclick = () => {
+      if (!confirm('Reset all habit logs for both Rivesh and Labani?')) return;
+      state = createEmptyState();
+      saveLocalState();
+      scheduleCloudPush(true);
+      renderAll();
+      closeModal('syncModal');
+      showToast('All data reset.');
+    };
+
+    // Close modals on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    // Boot
+    renderAll();
+    if (isCloudConfigured()) {
+      syncFromCloud();
+      // Auto-refresh: poll while visible, and refresh immediately on focus/return
+      setInterval(() => { if (!document.hidden) syncFromCloud(true); }, POLL_MS);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromCloud(true); });
+      window.addEventListener('focus', () => syncFromCloud(true));
+    }
+  </script>
+</body>
+</html>
